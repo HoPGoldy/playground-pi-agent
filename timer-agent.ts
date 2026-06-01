@@ -1,3 +1,5 @@
+import dotenvFlow from "dotenv-flow";
+dotenvFlow.config();
 import {
   createAgentSession,
   DefaultResourceLoader,
@@ -60,7 +62,10 @@ await resourceLoader.reload();
 const { session } = await createAgentSession({
   resourceLoader,
   tools: ["echo"],
-  sessionManager: SessionManager.inMemory(),
+  sessionManager: SessionManager.open(
+    "storage/timer-agent-sessions/hello-world.jsonl",
+    "storage/timer-agent-sessions",
+  ),
   settingsManager,
 });
 
