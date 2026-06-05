@@ -5,18 +5,25 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "tsx watch src/webhook-server.ts",
+    "proxy": "ngrok http ${PORT:-3000}"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "packageManager": "pnpm@10.19.0",
   "devDependencies": {
+    "@types/diff": "^8.0.0",
+    "@types/node": "^25.9.1",
     "tsx": "^4.22.4"
   },
   "dependencies": {
     "@earendil-works/pi-coding-agent": "^0.78.0",
+    "@hono/node-server": "^2.0.4",
+    "diff": "^9.0.0",
     "dotenv-flow": "^4.1.0",
+    "hono": "^4.12.23",
     "typebox": "^1.1.39"
   }
 }
