@@ -104,14 +104,14 @@ app.post("/webhook", async (c) => {
 });
 
 async function handleReview(config: AdoConfig, prId: string): Promise<void> {
-  try {
-    await postPrComment(config, prId, "稍等，我正在看");
-    console.log(`[PR #${prId}] Posted initial comment`);
-  } catch (err) {
-    console.error(`[PR #${prId}] Failed to post comment:`, err);
-  }
+  // try {
+  //   await postPrComment(config, prId, "稍等，我正在看");
+  //   console.log(`[PR #${prId}] Posted initial comment`);
+  // } catch (err) {
+  //   console.error(`[PR #${prId}] Failed to post comment:`, err);
+  // }
 
-  await new Promise((resolve) => setTimeout(resolve, 60_000));
+  await new Promise((resolve) => setTimeout(resolve, 1_000));
 
   // Determine vote based on review result. Currently hardcoded; replace with real logic.
   const vote: "approve" | "wait_for_author" = "approve";

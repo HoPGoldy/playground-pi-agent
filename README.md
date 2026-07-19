@@ -66,3 +66,69 @@ Register the webhook in each ADO repo:
 ```bash
 npx tsx src/webhook-server.ts
 ```
+
+```bash
+docker buildx build --platform linux/amd64 -t tdcdaidev.azurecr.io/ado-pr-agent:latest .
+```
+
+```bash
+docker run -p 3000:3000 --env-file .env.local tdcdaidev.azurecr.io/ado-pr-agent:latest
+```
+
+```bash
+docker push tdcdaidev.azurecr.io/ado-pr-agent:latest
+```
+
+## inspection-agent
+
+Runs a single prompt-driven repository inspection inside CI or locally. The agent uses pi's built-in local `read` and `bash` tools to inspect the checked-out repo, then reports a structured result of `normal` or `abnormal`.
+
+### What it does
+
+- uses built-in `bash` to search the local repository
+- uses built-in `read` to inspect relevant files
+- writes the final structured result to a random JSON file under `storage/inspection-agent/results/`
+
+### Required env vars
+
+- `CHECK_PROMPT`: inspection request, for example `检查双 token 机制是否存在异常`
+
+### Optional env vars
+
+- `TARGET_REPO_DIR`: target git repository path to inspect; defaults to current working directory
+- `CHECK_OUTPUT_DIR`: custom output directory for result JSON files
+- `PI_PROVIDER`: override model provider
+- `PI_MODEL`: override model id
+
+### Run locally
+
+```bash
+TARGET_REPO_DIR='/workspace/serviceme-frontend' \
+CHECK_PROMPT='检查双 token 机制是否存在异常' \
+npx tsx src/inspection-agent/index.ts
+```
+
+Exit code semantics:
+
+- `0`: inspection completed and wrote a result file, regardless of whether the conclusion is `normal` or `abnormal`
+
+### Azure DevOps Pipeline example
+
+```yaml
+steps:
+- checkout: self
+	fetchDepth: 0
+
+- task: NodeTool@0
+	inputs:
+		versionSpec: '22.x'
+
+- script: pnpm install --frozen-lockfile
+	displayName: Install dependencies
+
+- script: |
+		TARGET_REPO_DIR='$(Build.SourcesDirectory)' \
+		CHECK_PROMPT='检查双 token 机制是否存在异常' \
+		npx tsx src/inspection-agent/index.ts
+	displayName: Run inspection agent
+```
